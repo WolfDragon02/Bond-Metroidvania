@@ -1,11 +1,10 @@
 [gd_scene format=3 uid="uid://drvd43i0eek4"]
 
+[ext_resource type="PackedScene" uid="uid://bn2dyddfuwsh5" path="res://player_hud.tscn" id="1_ogl2o"]
 [ext_resource type="PackedScene" uid="uid://smfnivpcjxhs" path="res://Player.tscn" id="2_oy1tr"]
 [ext_resource type="PackedScene" uid="uid://wajtjlebepms" path="res://Checkpoint.tscn" id="4_k2kcu"]
 [ext_resource type="PackedScene" uid="uid://48ovpkom2b52" path="res://Familiar.tscn" id="4_ogl2o"]
 [ext_resource type="PackedScene" uid="uid://dretnwstmdusj" path="res://PauseMenu/Pause Menu.tscn" id="4_ucm2n"]
-[ext_resource type="PackedScene" uid="uid://5argshbtnb4r" path="res://Scenes/Enemies/Crawler.tscn" id="5_crawler"]
-[ext_resource type="PackedScene" uid="uid://copj53rgj0h36" path="res://Scenes/Enemies/Charger.tscn" id="6_charger"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ghrau"]
 size = Vector2(825.5, 29)
@@ -84,8 +83,11 @@ shape = SubResource("RectangleShape2D_ghrau")
 [node name="Player" parent="." unique_id=1022889517 instance=ExtResource("2_oy1tr")]
 position = Vector2(91, 610)
 
+[node name="PlayerHUD" parent="." unique_id=1385666514 node_paths=PackedStringArray("Health", "Special") instance=ExtResource("1_ogl2o")]
+Health = NodePath("../Player/PlayerHealth")
+Special = NodePath("../Player/PlayerSpecialPoints")
+
 [node name="Familiar" parent="." unique_id=1671126897 instance=ExtResource("4_ogl2o")]
-position = Vector2(75, 612)
 position = Vector2(45, 569)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1091048312]
@@ -232,3 +234,5 @@ shape = SubResource("RectangleShape2D_mdnay")
 
 [node name="Checkpoint" parent="." unique_id=1597725991 instance=ExtResource("4_k2kcu")]
 position = Vector2(4249, 264)
+
+[editable path="Player"]
