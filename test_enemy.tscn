@@ -1,0 +1,88 @@
+[gd_scene format=3 uid="uid://btquuy2njfee2"]
+
+[ext_resource type="Script" uid="uid://dfm0dlueh3gdd" path="res://C#Scripts/Enemy/EnemyController.cs" id="1_ghv5c"]
+[ext_resource type="Texture2D" uid="uid://d1eb3poj2n6ho" path="res://TestEnemy/TestEnemyAssets/Slime/Individual Sprites/slime-idle-0.png" id="2_qaiqw"]
+[ext_resource type="Texture2D" uid="uid://btmmkmtd2j0gk" path="res://TestEnemy/TestEnemyAssets/Slime/Individual Sprites/slime-move-0.png" id="2_vpsq7"]
+[ext_resource type="Script" uid="uid://djbkfv0klbr3k" path="res://C#Scripts/Enemy/EnemyMovement.cs" id="2_x4eh8"]
+[ext_resource type="Script" uid="uid://dgmbovmjsj7gl" path="res://C#Scripts/Components/HealthComponent.cs" id="3_iajr3"]
+[ext_resource type="Texture2D" uid="uid://woyqbhdlbhpc" path="res://TestEnemy/TestEnemyAssets/Slime/Individual Sprites/slime-idle-1.png" id="3_lkbds"]
+[ext_resource type="Texture2D" uid="uid://dehb08ryeew4c" path="res://TestEnemy/TestEnemyAssets/Slime/Individual Sprites/slime-move-1.png" id="3_m853d"]
+[ext_resource type="Texture2D" uid="uid://ui4xgr1b8krj" path="res://TestEnemy/TestEnemyAssets/Slime/Individual Sprites/slime-move-2.png" id="4_ik78p"]
+[ext_resource type="Texture2D" uid="uid://biovq8r2dfhrg" path="res://TestEnemy/TestEnemyAssets/Slime/Individual Sprites/slime-idle-2.png" id="4_ndh5x"]
+[ext_resource type="Texture2D" uid="uid://co5k1qj286jcl" path="res://TestEnemy/TestEnemyAssets/Slime/Individual Sprites/slime-idle-3.png" id="5_0xyfd"]
+[ext_resource type="Texture2D" uid="uid://d06u1fnjppqq3" path="res://TestEnemy/TestEnemyAssets/Slime/Individual Sprites/slime-move-3.png" id="5_j3aya"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_x4eh8"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_qaiqw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_lkbds")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_ndh5x")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_0xyfd")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_vpsq7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_m853d")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_ik78p")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_j3aya")
+}],
+"loop": 1,
+"name": &"move",
+"speed": 6.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jg7vu"]
+size = Vector2(21, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_iajr3"]
+size = Vector2(21, 14)
+
+[node name="TestEnemy" type="CharacterBody2D" unique_id=1918870297]
+collision_layer = 4
+script = ExtResource("1_ghv5c")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1330327350]
+sprite_frames = SubResource("SpriteFrames_x4eh8")
+animation = &"idle"
+frame = 1
+frame_progress = 0.21921827
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=121503202]
+position = Vector2(0.5, 4)
+shape = SubResource("RectangleShape2D_jg7vu")
+
+[node name="EnemyMovement" type="Node" parent="." unique_id=1844768883]
+script = ExtResource("2_x4eh8")
+
+[node name="HealthComponent" type="Node" parent="." unique_id=404474605]
+script = ExtResource("3_iajr3")
+
+[node name="LedgeCheck" type="RayCast2D" parent="." unique_id=11500116]
+position = Vector2(12, 0)
+target_position = Vector2(0, 30)
+
+[node name="ContactHitbox" type="Area2D" parent="." unique_id=165052309]
+collision_layer = 16
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox" unique_id=442043168]
+position = Vector2(0.5, 4)
+shape = SubResource("RectangleShape2D_iajr3")
