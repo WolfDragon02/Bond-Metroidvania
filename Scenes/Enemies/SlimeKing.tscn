@@ -8,6 +8,15 @@
 [ext_resource type="SpriteFrames" uid="uid://vm2vqjfn4mrr" path="res://EnemyAssets/SlimeKing/slimeking_frames.tres" id="6_frames"]
 [ext_resource type="SpriteFrames" uid="uid://db6f4vavgh38i" path="res://EnemyAssets/SlimeKing/shockwave_frames.tres" id="7_shockwave"]
 [ext_resource type="Shader" uid="uid://djgu5h8l5mdnv" path="res://EnemyAssets/enemy_flash.gdshader" id="8_flash"]
+[ext_resource type="Script" path="res://C#Scripts/Enemy/EnemyController.cs" id="1_controller"]
+[ext_resource type="Script" path="res://C#Scripts/Components/HealthComponent.cs" id="2_health"]
+[ext_resource type="Script" path="res://C#Scripts/Enemy/EnemyMovement.cs" id="3_movement"]
+[ext_resource type="Script" path="res://C#Scripts/Enemy/SlimeKingAI.cs" id="4_ai"]
+[ext_resource type="Script" path="res://C#Scripts/Enemy/BossHealthBar.cs" id="5_bar"]
+[ext_resource type="SpriteFrames" path="res://EnemyAssets/SlimeKing/slimeking_frames.tres" id="6_frames"]
+[ext_resource type="SpriteFrames" path="res://EnemyAssets/SlimeKing/shockwave_frames.tres" id="7_shockwave"]
+[ext_resource type="Shader" path="res://EnemyAssets/enemy_flash.gdshader" id="8_flash"]
+[ext_resource type="PackedScene" path="res://Scenes/Enemies/SlimeBall.tscn" id="9_ball"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
 resource_local_to_scene = true
@@ -44,7 +53,8 @@ bg_color = Color(0.55, 0.4, 0.95, 1)
 collision_layer = 4
 collision_mask = 3
 script = ExtResource("1_controller")
-ContactDamage = 15
+ContactDamage = 5
+ContactCooldown = 1.5
 HurtSeconds = 0.1
 MovementSpeed = 70.0
 
@@ -105,6 +115,7 @@ script = ExtResource("3_movement")
 
 [node name="SlimeKingAI" type="Node" parent="." unique_id=1887366859]
 script = ExtResource("4_ai")
+SlimeBallScene = ExtResource("9_ball")
 
 [node name="BossBar" type="CanvasLayer" parent="." unique_id=953661939]
 layer = 5
