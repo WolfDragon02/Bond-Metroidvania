@@ -1,5 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bcd8foqh7oj45"]
 
+[ext_resource type="Script" uid="uid://dfm0dlueh3gdd" path="res://C#Scripts/Enemy/EnemyController.cs" id="1_controller"]
+[ext_resource type="Script" uid="uid://dgmbovmjsj7gl" path="res://C#Scripts/Components/HealthComponent.cs" id="2_health"]
+[ext_resource type="Script" uid="uid://djbkfv0klbr3k" path="res://C#Scripts/Enemy/EnemyMovement.cs" id="3_movement"]
+[ext_resource type="Script" uid="uid://bsb65jk2vijmv" path="res://C#Scripts/Enemy/SlimeKingAI.cs" id="4_ai"]
+[ext_resource type="Script" uid="uid://uwlmtn82btp2" path="res://C#Scripts/Enemy/BossHealthBar.cs" id="5_bar"]
+[ext_resource type="SpriteFrames" uid="uid://vm2vqjfn4mrr" path="res://EnemyAssets/SlimeKing/slimeking_frames.tres" id="6_frames"]
+[ext_resource type="SpriteFrames" uid="uid://db6f4vavgh38i" path="res://EnemyAssets/SlimeKing/shockwave_frames.tres" id="7_shockwave"]
+[ext_resource type="Shader" uid="uid://djgu5h8l5mdnv" path="res://EnemyAssets/enemy_flash.gdshader" id="8_flash"]
 [ext_resource type="Script" path="res://C#Scripts/Enemy/EnemyController.cs" id="1_controller"]
 [ext_resource type="Script" path="res://C#Scripts/Components/HealthComponent.cs" id="2_health"]
 [ext_resource type="Script" path="res://C#Scripts/Enemy/EnemyMovement.cs" id="3_movement"]
@@ -36,55 +44,57 @@ border_color = Color(0.95, 0.78, 0.3, 1)
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_trail"]
 bg_color = Color(1, 0.93, 0.85, 0.9)
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_none"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
 bg_color = Color(0.55, 0.4, 0.95, 1)
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_none"]
-
-[node name="SlimeKing" type="CharacterBody2D"]
+[node name="SlimeKing" type="CharacterBody2D" unique_id=619219326]
+collision_layer = 4
+collision_mask = 3
 script = ExtResource("1_controller")
 ContactDamage = 5
 ContactCooldown = 1.5
 HurtSeconds = 0.1
 MovementSpeed = 70.0
 
-[node name="Sprite" type="AnimatedSprite2D" parent="."]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=468622191]
 material = SubResource("ShaderMaterial_flash")
 position = Vector2(0, -104)
 sprite_frames = ExtResource("6_frames")
 animation = &"idle"
 autoplay = "idle"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=164677583]
 position = Vector2(0, -56)
 shape = SubResource("RectangleShape2D_body")
 
-[node name="LedgeCheck" type="RayCast2D" parent="."]
+[node name="LedgeCheck" type="RayCast2D" parent="." unique_id=1905132445]
 position = Vector2(92, -56)
 target_position = Vector2(0, 80)
 
-[node name="ContactHitbox" type="Area2D" parent="."]
-collision_layer = 0
+[node name="ContactHitbox" type="Area2D" parent="." unique_id=653206595]
+collision_layer = 4
+collision_mask = 3
 monitorable = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox" unique_id=1109992715]
 position = Vector2(0, -56)
 shape = SubResource("RectangleShape2D_contact")
 
-[node name="Shockwave" type="AnimatedSprite2D" parent="."]
+[node name="Shockwave" type="AnimatedSprite2D" parent="." unique_id=1798884923]
 visible = false
 position = Vector2(0, -30)
 sprite_frames = ExtResource("7_shockwave")
 animation = &"burst"
 
-[node name="Splatter" type="CPUParticles2D" parent="."]
+[node name="Splatter" type="CPUParticles2D" parent="." unique_id=165991080]
 position = Vector2(0, -12)
 emitting = false
 amount = 24
 lifetime = 0.7
 one_shot = true
 explosiveness = 0.9
-local_coords = false
 emission_shape = 3
 emission_rect_extents = Vector2(80, 4)
 direction = Vector2(0, -1)
@@ -96,22 +106,22 @@ scale_amount_min = 6.0
 scale_amount_max = 10.0
 color_ramp = SubResource("Gradient_splatter")
 
-[node name="HealthComponent" type="Node" parent="."]
+[node name="HealthComponent" type="Node" parent="." unique_id=1972667059]
 script = ExtResource("2_health")
 MaxHealth = 160
 
-[node name="EnemyMovement" type="Node" parent="."]
+[node name="EnemyMovement" type="Node" parent="." unique_id=1656910022]
 script = ExtResource("3_movement")
 
-[node name="SlimeKingAI" type="Node" parent="."]
+[node name="SlimeKingAI" type="Node" parent="." unique_id=1887366859]
 script = ExtResource("4_ai")
 SlimeBallScene = ExtResource("9_ball")
 
-[node name="BossBar" type="CanvasLayer" parent="."]
+[node name="BossBar" type="CanvasLayer" parent="." unique_id=953661939]
 layer = 5
 script = ExtResource("5_bar")
 
-[node name="Root" type="Control" parent="BossBar"]
+[node name="Root" type="Control" parent="BossBar" unique_id=1518947535]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -120,7 +130,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Name" type="Label" parent="BossBar/Root"]
+[node name="Name" type="Label" parent="BossBar/Root" unique_id=1200317631]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -140,7 +150,7 @@ theme_override_font_sizes/font_size = 18
 text = "Giant Slime King"
 horizontal_alignment = 1
 
-[node name="Trail" type="ProgressBar" parent="BossBar/Root"]
+[node name="Trail" type="ProgressBar" parent="BossBar/Root" unique_id=965410841]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -160,7 +170,7 @@ max_value = 160.0
 value = 160.0
 show_percentage = false
 
-[node name="Bar" type="ProgressBar" parent="BossBar/Root"]
+[node name="Bar" type="ProgressBar" parent="BossBar/Root" unique_id=774475040]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -180,7 +190,7 @@ max_value = 160.0
 value = 160.0
 show_percentage = false
 
-[node name="HalfMark" type="ColorRect" parent="BossBar/Root"]
+[node name="HalfMark" type="ColorRect" parent="BossBar/Root" unique_id=767194643]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5

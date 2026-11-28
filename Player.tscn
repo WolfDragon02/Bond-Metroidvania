@@ -532,6 +532,7 @@ _data = {
 
 [node name="Player" type="CharacterBody2D" unique_id=1022889517 groups=["player"]]
 scale = Vector2(2, 2)
+collision_mask = 15
 script = ExtResource("1_kne1u")
 MovementSpeed = 250.0
 metadata/_edit_group_ = true
@@ -564,6 +565,7 @@ script = ExtResource("8_5ncpa")
 position_smoothing_enabled = true
 
 [node name="AttackHitbox" type="Area2D" parent="." unique_id=28386512]
+collision_mask = 15
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox" unique_id=1704518849]
 position = Vector2(32.5, -3.25)
