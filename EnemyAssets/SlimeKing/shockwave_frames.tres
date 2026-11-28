@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://db6f4vavgh38i"]
 
-[ext_resource type="Texture2D" path="res://EnemyAssets/SlimeKing/shockwave_burst.png" id="1_burst"]
+[ext_resource type="Texture2D" uid="uid://djxlh1802w65e" path="res://EnemyAssets/SlimeKing/shockwave_burst.png" id="1_burst"]
 
 [sub_resource type="AtlasTexture" id="burst_0"]
 atlas = ExtResource("1_burst")
@@ -28,8 +28,26 @@ region = Rect2(2600, 0, 520, 60)
 
 [resource]
 animations = [{
-"frames": [{"duration": 1.0, "texture": SubResource("burst_0")}, {"duration": 1.0, "texture": SubResource("burst_1")}, {"duration": 1.0, "texture": SubResource("burst_2")}, {"duration": 1.0, "texture": SubResource("burst_3")}, {"duration": 1.0, "texture": SubResource("burst_4")}, {"duration": 1.0, "texture": SubResource("burst_5")}],
-"loop": false,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("burst_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("burst_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("burst_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("burst_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("burst_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("burst_5")
+}],
+"loop": 0,
 "name": &"burst",
 "speed": 16.0
 }]

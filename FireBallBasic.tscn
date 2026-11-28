@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://c2dcjq8qotrob"]
+
+[ext_resource type="Script" uid="uid://vdr7j4wld503" path="res://C#Scripts/Familiar/FireBallBasic.cs" id="1_fj3iq"]
+[ext_resource type="Texture2D" uid="uid://bw0frxmd3lv37" path="res://FB001.png" id="2_ia66t"]
+[ext_resource type="Texture2D" uid="uid://cbaqbac0df50j" path="res://FB002.png" id="3_wvgx3"]
+[ext_resource type="Texture2D" uid="uid://ojf33wbfmby3" path="res://FB003.png" id="4_7pkmq"]
+[ext_resource type="Texture2D" uid="uid://ba0wpdghmliw2" path="res://FB004.png" id="5_7kwcn"]
+[ext_resource type="Texture2D" uid="uid://ba73f2qf6vvi0" path="res://FB005.png" id="6_5uim7"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ujtin"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_ia66t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_wvgx3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_7pkmq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_7kwcn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_5uim7")
+}],
+"loop": 1,
+"name": &"FireBall",
+"speed": 20.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ujtin"]
+size = Vector2(34, 17)
+
+[node name="FireBallBasic" type="Area2D" unique_id=1893814095]
+collision_layer = 32
+collision_mask = 31
+script = ExtResource("1_fj3iq")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=763793875]
+sprite_frames = SubResource("SpriteFrames_ujtin")
+animation = &"FireBall"
+frame_progress = 0.3229456
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=933072239]
+position = Vector2(4, -1.5)
+shape = SubResource("RectangleShape2D_ujtin")

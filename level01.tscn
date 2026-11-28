@@ -5,9 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://sdub58bmsoer" path="res://LevelAssets/GrassFloor2.png" id="2_ucm2n"]
 [ext_resource type="PackedScene" uid="uid://48ovpkom2b52" path="res://Familiar.tscn" id="4_ogl2o"]
 [ext_resource type="PackedScene" uid="uid://dretnwstmdusj" path="res://PauseMenu/Pause Menu.tscn" id="4_ucm2n"]
-[ext_resource type="PackedScene" path="res://Scenes/Enemies/Crawler.tscn" id="5_crawler"]
-[ext_resource type="Script" uid="uid://bikafsp3htduo" path="res://C#Scripts/Familiar/FamiliarMain.cs" id="5_k2kcu"]
-[ext_resource type="PackedScene" path="res://Scenes/Enemies/Charger.tscn" id="6_charger"]
+[ext_resource type="PackedScene" uid="uid://5argshbtnb4r" path="res://Scenes/Enemies/Crawler.tscn" id="5_crawler"]
+[ext_resource type="PackedScene" uid="uid://copj53rgj0h36" path="res://Scenes/Enemies/Charger.tscn" id="6_charger"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ghrau"]
 size = Vector2(495, 42)
@@ -100,8 +99,6 @@ position = Vector2(1514, 507)
 
 [node name="Familiar" parent="." unique_id=1671126897 instance=ExtResource("4_ogl2o")]
 position = Vector2(75, 612)
-script = ExtResource("5_k2kcu")
-MovementSpeed = 100.0
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1091048312]
 

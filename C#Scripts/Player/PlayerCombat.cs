@@ -3,12 +3,12 @@ using System.Collections.Generic;
 
 public partial class PlayerCombat : Node
 {
-    // Damage for each attack.
-    [Export]
-    public int LightAttackDamage = 10;
+	// Damage for each attack.
+	[Export]
+	public int LightAttackDamage = 10;
 
-    [Export]
-    public int HeavyAttackDamage = 20;
+	[Export]
+	public int HeavyAttackDamage = 20;
 
 	// References to the player's nodes.
 	private AnimatedSprite2D _sprite = null!;
@@ -17,11 +17,11 @@ public partial class PlayerCombat : Node
 	// Tracks whether the player is attacking.
 	private bool _isAttacking = false;
 
-    // Damage for the current attack.
-    private int _currentDamage;
+	// Damage for the current attack.
+	private int _currentDamage;
 
-    // Prevent hitting the same enemy twice per attack.
-    private HashSet<Node2D> _hitEnemies = new();
+	// Prevent hitting the same enemy twice per attack.
+	private HashSet<Node2D> _hitEnemies = new();
 
 	private float _hitboxDistance;
 
@@ -39,23 +39,23 @@ public partial class PlayerCombat : Node
 		_sprite.AnimationFinished += OnAnimationFinished;
 	}
 
-    public override void _Process(double delta)
-    {
-        // Do not start another attack while attacking.
-        if (_isAttacking)
-            return;
+	public override void _Process(double delta)
+	{
+		// Do not start another attack while attacking.
+		if (_isAttacking)
+			return;
 
-        // Heavy attack input.
-        if (Input.IsActionJustPressed("heavy_attack"))
-        {
-            Attack("Heavy_Attack", HeavyAttackDamage);
-        }
-        // Light attack input.
-        else if (Input.IsActionJustPressed("light_attack"))
-        {
-            Attack("Light_Attack", LightAttackDamage);
-        }
-    }
+		// Heavy attack input.
+		if (Input.IsActionJustPressed("heavy_attack"))
+		{
+			Attack("Heavy_Attack", HeavyAttackDamage);
+		}
+		// Light attack input.
+		else if (Input.IsActionJustPressed("light_attack"))
+		{
+			Attack("Light_Attack", LightAttackDamage);
+		}
+	}
 
 	public override void _PhysicsProcess(double delta)
 	{
@@ -90,40 +90,40 @@ public partial class PlayerCombat : Node
 			if (!_hitEnemies.Add(body))
 				continue;
 
-            enemyHealth.TakeDamage(_currentDamage);
+			enemyHealth.TakeDamage(_currentDamage);
 
-            GD.Print($"Enemy took {_currentDamage} damage!");
-        }
-    }
+			GD.Print($"Enemy took {_currentDamage} damage!");
+		}
+	}
 
-    private void Attack(string animationName, int damage)
-    {
-        // Mark the player as attacking.
-        _isAttacking = true;
+	private void Attack(string animationName, int damage)
+	{
+		// Mark the player as attacking.
+		_isAttacking = true;
 
-        // Set damage based on the attack type.
-        _currentDamage = damage;
+		// Set damage based on the attack type.
+		_currentDamage = damage;
 
-        // Start a new attack.
-        _hitEnemies.Clear();
+		// Start a new attack.
+		_hitEnemies.Clear();
 
-        // Play the selected attack animation.
-        _sprite.Play(animationName);
+		// Play the selected attack animation.
+		_sprite.Play(animationName);
 
-        GD.Print($"{animationName}! Damage: {damage}");
-    }
+		GD.Print($"{animationName}! Damage: {damage}");
+	}
 
-    private void OnAnimationFinished()
-    {
-        string animation = _sprite.Animation.ToString();
+	private void OnAnimationFinished()
+	{
+		string animation = _sprite.Animation.ToString();
 
-        // End either attack when its animation finishes.
-        if (animation == "Light_Attack" ||
-            animation == "Heavy_Attack")
-        {
-            _isAttacking = false;
-        }
-    }
+		// End either attack when its animation finishes.
+		if (animation == "Light_Attack" ||
+			animation == "Heavy_Attack")
+		{
+			_isAttacking = false;
+		}
+	}
 
 	public override void _ExitTree()
 	{

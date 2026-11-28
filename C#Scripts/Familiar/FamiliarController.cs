@@ -50,8 +50,6 @@ public partial class FamiliarController : Node
 	
 	public void UpdateDetection()
 	{
-		GD.Print("Current State of Familiar", State);
-		
 		if (_player == null ||
 			DetectionArea == null ||
 			AlertLabel == null)

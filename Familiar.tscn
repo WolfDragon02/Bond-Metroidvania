@@ -4,6 +4,8 @@
 [ext_resource type="Texture2D" uid="uid://be1uj3jtvdlqv" path="res://C#Scripts/Familiar/AdultWhiteDragon.png" id="2_sbv43"]
 [ext_resource type="Script" uid="uid://bkrmhtet7ubpf" path="res://C#Scripts/Familiar/FamiliarMovement.cs" id="3_sbv43"]
 [ext_resource type="Script" uid="uid://ddltdle05janr" path="res://C#Scripts/Familiar/FamiliarController.cs" id="3_w1roa"]
+[ext_resource type="Script" uid="uid://dclmg60mvl5ty" path="res://C#Scripts/Familiar/EnemyDetection.cs" id="5_ndf2b"]
+[ext_resource type="PackedScene" uid="uid://c2dcjq8qotrob" path="res://FireBallBasic.tscn" id="6_ut37e"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_w1roa"]
 atlas = ExtResource("2_sbv43")
@@ -42,9 +44,14 @@ animations = [{
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ujtin"]
-radius = 151.00331
+radius = 298.0067
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_qbyu3"]
+radius = 320.0
 
 [node name="Familiar" type="CharacterBody2D" unique_id=1671126897]
+collision_layer = 8
+collision_mask = 7
 motion_mode = 1
 script = ExtResource("1_w1roa")
 
@@ -76,3 +83,20 @@ offset_left = -13.0
 offset_top = -29.0
 offset_right = 14.0
 offset_bottom = -6.0
+
+[node name="EnemyDetection" type="Node2D" parent="." unique_id=2026568758]
+script = ExtResource("5_ndf2b")
+FireballScene = ExtResource("6_ut37e")
+
+[node name="Timer" type="Timer" parent="EnemyDetection" unique_id=190785118]
+wait_time = 0.35
+autostart = true
+
+[node name="RangeFinder" type="Area2D" parent="EnemyDetection" unique_id=1530634673]
+collision_layer = 8
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EnemyDetection/RangeFinder" unique_id=384813225]
+shape = SubResource("CircleShape2D_qbyu3")
+
+[connection signal="timeout" from="EnemyDetection/Timer" to="EnemyDetection" method="_on_timer_timeout"]

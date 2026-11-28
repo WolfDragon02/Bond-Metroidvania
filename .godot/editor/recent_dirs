@@ -1,5 +1,6 @@
-res://PlayerCharacterAssets/template_deluxe/individual_sheets/
 res://C#Scripts/Familiar/
+res://
+res://PlayerCharacterAssets/template_deluxe/individual_sheets/
 res://PlayerCharacterAssets/2D Pixel Art Character Template - Platformer & Metroidvania/jump/
 res://PlayerCharacterAssets/2D Pixel Art Character Template - Platformer & Metroidvania/attacks/
 res://PlayerCharacterAssets/2D Pixel Art Character Template - Platformer & Metroidvania/sprint/
@@ -7,4 +8,3 @@ res://PlayerCharacterAssets/2D Pixel Art Character Template - Platformer & Metro
 res://PlayerCharacterAssets/2D Pixel Art Character Template - Platformer & Metroidvania/idle/
 res://PauseMenu/
 res://MainMenu/
-res://
