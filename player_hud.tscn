@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bn2dyddfuwsh5"]
 
-[ext_resource type="Script" uid="uid://chqx2yhkuok34" path="res://C#Scripts/Player/PlayerHud.cs" id="1_tvw2b"]
+[ext_resource type="Script" uid="uid://chqx2yhkuok34" path="res://C#Scripts/Player/PlayerHUD.cs" id="1_tvw2b"]
 
 [node name="PlayerHUD" type="CanvasLayer" unique_id=1385666514]
 script = ExtResource("1_tvw2b")

@@ -20,13 +20,13 @@ public partial class PlayerHUD : CanvasLayer
             "MarginContainer/VBoxContainer/HealthBar");
 
         _specialBar = GetNode<ProgressBar>(
-            "MarginContainer/VBoxContainer/SpecialBar");
+            "MarginContainer/VBoxContainer/SpecialPointsBar");
 
         _healthLabel = GetNode<Label>(
             "MarginContainer/VBoxContainer/HealthLabel");
 
         _specialLabel = GetNode<Label>(
-            "MarginContainer/VBoxContainer/SpecialLabel");
+            "MarginContainer/VBoxContainer/SpecialPointsLabel");
 
         if (Health == null || Special == null)
         {

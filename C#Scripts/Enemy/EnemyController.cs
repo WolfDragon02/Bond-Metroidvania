@@ -50,7 +50,27 @@ public partial class EnemyController : Entity
 		_flashMaterial = _sprite?.Material as ShaderMaterial;
 		_contactHitbox = GetNodeOrNull<Area2D>("ContactHitbox");
 
-		_health = GetNode<HealthComponent>("HealthComponent");
+        //Temporary debyg prints to check if the contact hitbox is working correctly
+        /*GD.Print("Enemy initialized. Contact Damage: ", ContactDamage);
+
+        if (_contactHitbox != null)
+        {
+            GD.Print("ContactHitbox found!");
+
+            _contactHitbox.BodyEntered += (body) =>
+            {
+                GD.Print("Touched: ", body.Name);
+                GD.Print("Player group: ", body.IsInGroup("player"));
+                GD.Print("Is Entity: ", body is Entity);
+            };
+        }
+        else
+        {
+            GD.PrintErr("ContactHitbox NOT FOUND!");
+        }*/
+        //End of temporary debug prints
+
+        _health = GetNode<HealthComponent>("HealthComponent");
 		_lastHealth = _health.CurrentHealth;
 		_health.HealthChanged += OnHealthChanged;
 		_health.Died += OnDied;
@@ -119,7 +139,7 @@ public partial class EnemyController : Entity
 		_flashMaterial?.SetShaderParameter("flash", amount);
 	}
 
-	private void DealContactDamage()
+    private void DealContactDamage()
 	{
 		if (_contactHitbox == null || ContactDamage <= 0 || _contactTimer > 0)
 			return;
@@ -135,8 +155,34 @@ public partial class EnemyController : Entity
 		}
 	}
 
-	// Face the walking direction and pick the animation to play.
-	private void UpdateSprite(bool hurt)
+    //Temporary debug version of DealContactDamage to check if the contact hitbox is working correctly
+	/*
+    private void DealContactDamage()
+    {
+        if (_contactHitbox == null ||
+            ContactDamage <= 0 ||
+            _contactTimer > 0)
+            return;
+
+        foreach (Node2D body in _contactHitbox.GetOverlappingBodies())
+        {
+            GD.Print("Enemy touching: ", body.Name);
+
+            if (body.IsInGroup("player") && body is Entity player)
+            {
+                GD.Print("Enemy is damaging player!");
+
+                player.TakeDamage(ContactDamage);
+
+                _contactTimer = ContactCooldown;
+                return;
+            }
+        }
+    }*/
+    //End of temporary debug version of DealContactDamage
+
+    // Face the walking direction and pick the animation to play.
+    private void UpdateSprite(bool hurt)
 	{
 		if (_sprite == null)
 			return;
