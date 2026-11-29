@@ -1,7 +1,7 @@
 using Godot;
 using System;
 
-public partial class PlayerHUD : CanvasLayer
+public partial class PlayerHud : CanvasLayer
 {
     [Export] public PlayerHealth Health { get; set; } = null!;
     [Export] public PlayerSpecialPoints Special { get; set; } = null!;
