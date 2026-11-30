@@ -6,12 +6,6 @@
 [ext_resource type="Script" uid="uid://bl26roxsvey0m" path="res://C#Scripts/Enemy/ChargerAI.cs" id="4_ai"]
 [ext_resource type="SpriteFrames" uid="uid://bydjujiww6owo" path="res://EnemyAssets/Charger/charger_frames.tres" id="5_frames"]
 [ext_resource type="Shader" uid="uid://djgu5h8l5mdnv" path="res://EnemyAssets/enemy_flash.gdshader" id="6_flash"]
-[ext_resource type="Script" path="res://C#Scripts/Enemy/EnemyController.cs" id="1_controller"]
-[ext_resource type="Script" path="res://C#Scripts/Components/HealthComponent.cs" id="2_health"]
-[ext_resource type="Script" path="res://C#Scripts/Enemy/EnemyMovement.cs" id="3_movement"]
-[ext_resource type="Script" path="res://C#Scripts/Enemy/ChargerAI.cs" id="4_ai"]
-[ext_resource type="SpriteFrames" path="res://EnemyAssets/Charger/charger_frames.tres" id="5_frames"]
-[ext_resource type="Shader" path="res://EnemyAssets/enemy_flash.gdshader" id="6_flash"]
 [ext_resource type="Script" path="res://C#Scripts/Enemy/EnemyHealthBar.cs" id="7_bar"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
@@ -53,6 +47,7 @@ target_position = Vector2(0, 44)
 
 [node name="ContactHitbox" type="Area2D" parent="." unique_id=409141006]
 collision_layer = 4
+collision_mask = 2
 monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox" unique_id=595185433]
