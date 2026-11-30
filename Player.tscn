@@ -517,7 +517,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"Wall_Jump",
-"speed": 6.0
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -532,9 +532,9 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_uuksg")
 }],
-"loop": 0,
+"loop": 1,
 "name": &"Wall_Slide",
-"speed": 5.0
+"speed": 8.0
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_j41mj"]
@@ -573,7 +573,7 @@ metadata/_edit_group_ = true
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=488772928]
 sprite_frames = SubResource("SpriteFrames_j41mj")
-animation = &"Wall_Slide"
+animation = &"Jump"
 autoplay = "Idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1530706134]
