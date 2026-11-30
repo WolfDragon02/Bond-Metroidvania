@@ -3,200 +3,253 @@ using System;
 
 public partial class PlayerMovement : Node
 {
-	// Controls how quickly the player falls.
-	[Export]
-	public float Gravity = 980f;
+    [ExportGroup("Basic Movement")]
+    [Export] public float Gravity = 980f;
+    [Export] public float JumpVelocity = -350f;
+    [Export] public float FallGravityMultiplier = 1.15f;
+    [Export] public float MaxFallSpeed = 580f;
+    [Export] public float AirAcceleration = 2300f;
+    [Export] public float AirFriction = 300f;
 
-	// Controls how high the player jumps.
-	// Negative Y means moving upward in Godot.
-	[Export]
-	public float JumpVelocity = -350f;
+    // Short taps make shorter jumps; holding jump reaches full height.
+    [Export(PropertyHint.Range, "0.1,1.0,0.05")]
+    public float JumpCutMultiplier = 0.60f;
 
-	// Controls how fast the player moves during a dash.
-	[Export]
-	public float DashSpeed = 650f;
+    // Forgiveness for pressing jump shortly before landing/after a ledge.
+    [Export] public float GroundCoyoteTime = 0.10f;
+    [Export] public float JumpBufferTime = 0.12f;
 
-	// Controls how long the dash lasts.
-	[Export]
-	public float DashDuration = 0.15f;
+    [ExportGroup("Dash")]
+    [Export] public float DashSpeed = 650f;
+    [Export] public float DashDuration = 0.15f;
+    [Export] public float DashCooldown = 0.5f;
 
-	// Controls how long the player must wait before dashing again.
-	[Export]
-	public float DashCooldown = 0.5f;
+    [ExportGroup("Wall Movement")]
+    [Export] public float WallSlideSpeed = 65f;
+    [Export] public float WallJumpVelocity = -425f;
+    [Export] public float WallJumpPushSpeed = 520f;
 
-	//New wall movement settings (adjust these in the Inspectpor)
-	[Export] 
-	public float WallSlideSpeed = 70f;
-	[Export]
-	public float WallJumpVelocity = -350f;
-	[Export]
-	public float WallJumpPushSpeed= 260f;
-	[Export]
-	public float WallJumpControlLock = 0.18f;
-	[Export]
-	public float WallJumpAnimationDuration = 0.8f;
+    // Prevents movement input from instantly canceling the kick away.
+    [Export] public float WallJumpInputLock = 0.13f;
 
-    // Tracks whether the player is currently dashing.
-    private bool _isDashing = false;
+    // How long we preserve extra horizontal speed when moving away from a wall.
+    [Export] public float WallJumpMomentumTime = 0.33f;
+    [Export] public float WallJumpMomentumDamping = 450f;
 
-	// Tracks the remaining dash time.
-	private float _dashTimeRemaining = 0f;
+    // Lets a jump pressed a fraction of a second after leaving a wall still work.
+    [Export] public float WallCoyoteTime = 0.10f;
 
-	// Tracks the remaining cooldown time.
-	private float _dashCooldownRemaining = 0f;
+    private bool _isDashing;
+    private float _dashTimeRemaining;
+    private float _dashCooldownRemaining;
+    private float _lastDirection = 1f;
 
-	// Remembers the last direction the player moved.
-	// 1 means right and -1 means left.
-	private float _lastDirection = 1f;
+    private float _groundCoyoteRemaining;
+    private float _wallCoyoteRemaining;
+    private float _jumpBufferRemaining;
+    private float _wallJumpInputLockRemaining;
+    private float _wallJumpMomentumRemaining;
+    private float _wallJumpDirection;
+    private Vector2 _lastWallNormal = Vector2.Zero;
 
-	private float _wallJumpControlRemaining = 0f;
-    private float _wallJumpAnimationRemaining = 0f;
-    private float _wallJumpDirection = 0f;
-
-    // Allows other scripts, such as PlayerAnimation,
-    // to check whether the player is dashing.
     public bool IsDashing => _isDashing;
+    public bool IsWallSliding { get; private set; }
 
-	public bool IsWallJumping => _wallJumpAnimationRemaining > 0f;
-	public bool IsWallSliding { get; private set; } = false;
+    // This is true for exactly one physics frame each time a wall jump begins.
+    // PlayerAnimation uses it to restart Wall_Jump just once, not every frame.
+    public bool WallJumpStarted { get; private set; }
 
-	// Called by PlayerController every physics frame.
-	public void UpdateMovement(Entity player, double delta)
-	{
-		float deltaTime = (float)delta;
+    // +1 is jumping right; -1 is jumping left.
+    public float WallJumpDirection => _wallJumpDirection;
 
-        _dashCooldownRemaining = Math.Max(0f, _dashCooldownRemaining - deltaTime);
-        _wallJumpControlRemaining = Math.Max(0f, _wallJumpControlRemaining - deltaTime);
-        _wallJumpAnimationRemaining = Math.Max(0f, _wallJumpAnimationRemaining - deltaTime);
+    // +1 means the wall is on the RIGHT, -1 means LEFT, 0 means no wall.
+    public int WallSide { get; private set; }
 
-        // Reduce the dash cooldown.
-        /*if (_dashCooldownRemaining > 0f)
-		{
-			_dashCooldownRemaining -= deltaTime;
-		}*/
-
-		// Read left and right movement input.
-		float direction = Input.GetAxis("move_left", "move_right");
-
-		// Remember the last direction the player moved.
-		if (direction > 0f)
-		{
-			_lastDirection = 1f;
-		}
-		else if (direction < 0f)
-		{
-			_lastDirection = -1f;
-		}
-
-		// Start the dash when the dash input is pressed.
-		if (Input.IsActionJustPressed("dash") &&
-			!_isDashing && _dashCooldownRemaining <= 0f)
-		{
-			StartDash();
-		}
-
-		// Get the player's current velocity.
-		Vector2 velocity = player.Velocity;
+    // PlayerController already calls this once each physics frame.
+    public void UpdateMovement(Entity player, double delta)
+    {
+        float dt = (float)delta;
+        WallJumpStarted = false;
         IsWallSliding = false;
+        WallSide = 0;
 
-        // Handle dash movement separately from normal movement.
+        _dashCooldownRemaining = Mathf.Max(0f, _dashCooldownRemaining - dt);
+        _wallJumpInputLockRemaining = Mathf.Max(0f, _wallJumpInputLockRemaining - dt);
+        _wallJumpMomentumRemaining = Mathf.Max(0f, _wallJumpMomentumRemaining - dt);
+        _groundCoyoteRemaining = Mathf.Max(0f, _groundCoyoteRemaining - dt);
+        _wallCoyoteRemaining = Mathf.Max(0f, _wallCoyoteRemaining - dt);
+        _jumpBufferRemaining = Mathf.Max(0f, _jumpBufferRemaining - dt);
+
+        float direction = Input.GetAxis("move_left", "move_right");
+        if (Mathf.Abs(direction) > 0.01f)
+            _lastDirection = Mathf.Sign(direction);
+
+        if (Input.IsActionJustPressed("jump"))
+            _jumpBufferRemaining = JumpBufferTime;
+
+        // IsOnWall/IsOnFloor describe the previous MoveAndSlide collision result.
+        bool onFloor = player.IsOnFloor();
+        bool onWall = !onFloor && player.IsOnWall() &&
+                      Mathf.Abs(player.GetWallNormal().X) > 0.65f;
+
+        if (onFloor)
+        {
+            _groundCoyoteRemaining = GroundCoyoteTime;
+            _wallCoyoteRemaining = 0f;
+            _wallJumpInputLockRemaining = 0f;
+            _wallJumpMomentumRemaining = 0f;
+        }
+        else if (onWall)
+        {
+            _lastWallNormal = player.GetWallNormal();
+            _wallCoyoteRemaining = WallCoyoteTime;
+        }
+
+        if (Input.IsActionJustPressed("dash") &&
+            !_isDashing && _dashCooldownRemaining <= 0f)
+        {
+            StartDash();
+        }
+
+        Vector2 velocity = player.Velocity;
+
+        // Keep the existing dash behavior independent from wall movement.
         if (_isDashing)
-		{
-			velocity.X = _lastDirection * DashSpeed;
-			velocity.Y = 0f;
+        {
+            velocity.X = _lastDirection * DashSpeed;
+            velocity.Y = 0f;
+            player.Velocity = velocity;
+            player.MoveAndSlide();
 
-			player.Velocity = velocity;
-			player.MoveAndSlide();
-
-			_dashTimeRemaining -= deltaTime;
-
-			// End the dash when its timer reaches zero.
-			if (_dashTimeRemaining <= 0f)
-			{
-				_isDashing = false;
-				_dashCooldownRemaining = DashCooldown;
-
-				player.Velocity = new Vector2(
-					0f,
-					player.Velocity.Y
-				);
-			}
-
-			// Skip normal movement while dashing.
-			return;
-		}
-		//IsOnWall() describes collisions from the previous MoveAndSlide().
-		bool onFloor = player.IsOnFloor();
-		bool onWall = player.IsOnWall();
-		Vector2 wallNormal = onWall ? player.GetWallNormal() : Vector2.Zero;
-
-        // Apply gravity when the player is in the air.
-        if (!onFloor)
-		{
-			velocity.Y += Gravity * deltaTime;
-		}
-
-		// Jump only when standing on the ground.
-		if (Input.IsActionJustPressed("jump"))
-		{
-			if (onFloor)
-			{
-				velocity.Y = JumpVelocity;
-                _wallJumpControlRemaining = 0f;
-                _wallJumpAnimationRemaining = 0f;
-            }
-			else if (onWall && _wallJumpControlRemaining <= 0f)
+            _dashTimeRemaining -= dt;
+            if (_dashTimeRemaining <= 0f)
             {
-                //The wall normal points AWAY from the wall.
-                _wallJumpDirection = Mathf.Sign(wallNormal.X);
-				velocity.Y = WallJumpVelocity;
+                _isDashing = false;
+                _dashCooldownRemaining = DashCooldown;
+                player.Velocity = new Vector2(0f, player.Velocity.Y);
+            }
+            return;
+        }
+
+        if (!onFloor)
+        {
+            float gravityScale = velocity.Y > 0f ? FallGravityMultiplier : 1f;
+            velocity.Y += Gravity * gravityScale * dt;
+        }
+        else if (velocity.Y > 0f)
+        {
+            velocity.Y = 0f;
+        }
+
+        bool jumpedThisFrame = false;
+        if (_jumpBufferRemaining > 0f)
+        {
+            // Floor jumps take priority when standing or just walking off a ledge.
+            if (_groundCoyoteRemaining > 0f)
+            {
+                velocity.Y = JumpVelocity;
+                _groundCoyoteRemaining = 0f;
+                _jumpBufferRemaining = 0f;
+                _wallJumpInputLockRemaining = 0f;
+                _wallJumpMomentumRemaining = 0f;
+                jumpedThisFrame = true;
+            }
+            else if (_wallCoyoteRemaining > 0f &&
+                     _wallJumpInputLockRemaining <= 0f)
+            {
+                // Normal points outward, so it is the direction of the kick.
+                _wallJumpDirection = Mathf.Sign(_lastWallNormal.X);
+                velocity.Y = WallJumpVelocity;
                 velocity.X = _wallJumpDirection * WallJumpPushSpeed;
-                _wallJumpControlRemaining = WallJumpControlLock;
-                _wallJumpAnimationRemaining = WallJumpAnimationDuration;
+
+                _wallJumpInputLockRemaining = WallJumpInputLock;
+                _wallJumpMomentumRemaining = WallJumpMomentumTime;
+                _wallCoyoteRemaining = 0f;
+                _groundCoyoteRemaining = 0f;
+                _jumpBufferRemaining = 0f;
+                WallJumpStarted = true;
+                jumpedThisFrame = true;
             }
         }
-		//Briefly prevent horizontal input from canceling the wall jump.
-		if (_wallJumpControlRemaining > 0f)
-		{
-			velocity.X = _wallJumpDirection * WallJumpPushSpeed;
-		}
-		else 
-		{ 
-			velocity.X = direction * player.MovementSpeed;
+
+        // Releasing jump during ascent cuts the jump short.
+        if (!jumpedThisFrame && Input.IsActionJustReleased("jump") &&
+            velocity.Y < 0f)
+        {
+            velocity.Y *= JumpCutMultiplier;
         }
 
-        //Slide only while falling and holding toward the wall.
-		bool pressingIntoWall = onWall && direction * wallNormal.X < -0.1f;
-		if (!onFloor && pressingIntoWall && velocity.Y > 0f && _wallJumpControlRemaining <= 0f) 
-		{
-			velocity.Y = Mathf.Min(velocity.Y, WallSlideSpeed);
-		}
-
-        // Use MovementSpeed from the Entity class.
-        //velocity.X = direction * player.MovementSpeed;
-
-		// Update the player's velocity.
-		player.Velocity = velocity;
-
-		// Move the player and handle collisions.
-		player.MoveAndSlide();
-
-		//Use the collisions from THIS frame for animation states.
-		if (player.IsOnFloor())
-		{
-            _wallJumpControlRemaining = 0f;
-            _wallJumpAnimationRemaining = 0f;
+        // A short guaranteed launch lets the player actually leave the wall.
+        if (_wallJumpInputLockRemaining > 0f)
+        {
+            velocity.X = _wallJumpDirection * WallJumpPushSpeed;
         }
-		IsWallSliding = !player.IsOnFloor() &&
-						player.IsOnWall() &&
-						player.Velocity.Y >= 0f &&
-						_wallJumpControlRemaining <= 0f &&
-						direction * player.GetWallNormal().X < -0.1f;
+        else if (onFloor && !jumpedThisFrame)
+        {
+            velocity.X = direction * player.MovementSpeed;
+        }
+        else if (Mathf.Abs(direction) > 0.05f)
+        {
+            float acceleration = AirAcceleration;
+
+            // Keep extra speed a little longer when holding AWAY from the wall.
+            if (_wallJumpMomentumRemaining > 0f &&
+                Mathf.Sign(direction) == _wallJumpDirection &&
+                Mathf.Sign(velocity.X) == _wallJumpDirection &&
+                Mathf.Abs(velocity.X) > player.MovementSpeed)
+            {
+                acceleration = WallJumpMomentumDamping;
+            }
+
+            velocity.X = Mathf.MoveToward(
+                velocity.X, direction * player.MovementSpeed, acceleration * dt);
+        }
+        else
+        {
+            // In air, letting go gradually reduces speed instead of stopping instantly.
+            velocity.X = Mathf.MoveToward(velocity.X, 0f, AirFriction * dt);
+        }
+
+        // Sliding requires falling while holding toward the wall.
+        bool pressingIntoWall = onWall &&
+            direction * _lastWallNormal.X < -0.1f;
+        if (!onFloor && pressingIntoWall && velocity.Y > 0f &&
+            _wallJumpInputLockRemaining <= 0f)
+        {
+            velocity.Y = Mathf.Min(velocity.Y, WallSlideSpeed);
+        }
+
+        velocity.Y = Mathf.Min(velocity.Y, MaxFallSpeed);
+        player.Velocity = velocity;
+        player.MoveAndSlide();
+
+        // These checks use the collisions from THIS physics frame for animation.
+        if (player.IsOnFloor())
+        {
+            _wallJumpInputLockRemaining = 0f;
+            _wallJumpMomentumRemaining = 0f;
+            return;
+        }
+
+        if (player.IsOnWall() &&
+            Mathf.Abs(player.GetWallNormal().X) > 0.65f)
+        {
+            Vector2 currentNormal = player.GetWallNormal();
+            WallSide = -(int)Mathf.Sign(currentNormal.X);
+            IsWallSliding = player.Velocity.Y >= 0f &&
+                direction * currentNormal.X < -0.1f &&
+                _wallJumpInputLockRemaining <= 0f;
+        }
     }
 
-	private void StartDash()
-	{
-		_isDashing = true;
-		_dashTimeRemaining = DashDuration;
-	}
+    private void StartDash()
+    {
+        _isDashing = true;
+        _dashTimeRemaining = DashDuration;
+        _wallJumpInputLockRemaining = 0f;
+        _wallJumpMomentumRemaining = 0f;
+        _wallCoyoteRemaining = 0f;
+        _jumpBufferRemaining = 0f;
+        IsWallSliding = false;
+    }
 }
