@@ -44,11 +44,11 @@ public partial class SlimeBall : Node2D
 				QueueFree();
 		};
 
-		// Checks for walls, floors and the player (collision layer 1).
+		// Checks for walls and floors (World, layer 1) and the player (Player, layer 2).
 		_query = new PhysicsShapeQueryParameters2D
 		{
 			Shape = new CircleShape2D { Radius = Radius },
-			CollisionMask = 1,
+			CollisionMask = 3,
 		};
 	}
 
