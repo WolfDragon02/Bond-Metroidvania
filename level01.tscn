@@ -10,6 +10,9 @@
 [ext_resource type="PackedScene" uid="uid://dretnwstmdusj" path="res://PauseMenu/Pause Menu.tscn" id="4_ucm2n"]
 [ext_resource type="Texture2D" uid="uid://466hbdke37hx" path="res://LevelAssets/Screenshot 2026-11-29 002725.png" id="5_k2kcu"]
 [ext_resource type="Texture2D" uid="uid://bbsm1dr8c2qwr" path="res://LevelAssets/Screenshot 2026-11-29 002746.png" id="6_6l5s3"]
+[ext_resource type="PackedScene" uid="uid://5argshbtnb4r" path="res://Scenes/Enemies/Crawler.tscn" id="7_crawler"]
+[ext_resource type="PackedScene" uid="uid://copj53rgj0h36" path="res://Scenes/Enemies/Charger.tscn" id="8_charger"]
+[ext_resource type="PackedScene" uid="uid://bcd8foqh7oj45" path="res://Scenes/Enemies/SlimeKing.tscn" id="9_slimeking"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ghrau"]
 size = Vector2(825.5, 29)
@@ -415,6 +418,44 @@ Special = NodePath("../Player/PlayerSpecialPoints")
 
 [node name="Familiar" parent="." unique_id=1671126897 instance=ExtResource("4_ogl2o")]
 position = Vector2(45, 569)
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Crawler" parent="Enemies" instance=ExtResource("7_crawler")]
+position = Vector2(1150, 653)
+
+[node name="EnemyMovement" parent="Enemies/Crawler"]
+PatrolRange = 250.0
+
+[node name="Charger" parent="Enemies" instance=ExtResource("8_charger")]
+position = Vector2(2450, 653)
+
+[node name="EnemyMovement" parent="Enemies/Charger"]
+PatrolRange = 350.0
+
+[node name="Crawler2" parent="Enemies" instance=ExtResource("7_crawler")]
+position = Vector2(2385, 353)
+
+[node name="Crawler3" parent="Enemies" instance=ExtResource("7_crawler")]
+position = Vector2(3350, 274)
+
+[node name="EnemyMovement" parent="Enemies/Crawler3"]
+PatrolRange = 300.0
+
+[node name="Charger2" parent="Enemies" instance=ExtResource("8_charger")]
+position = Vector2(3250, -853)
+
+[node name="EnemyMovement" parent="Enemies/Charger2"]
+PatrolRange = 400.0
+
+[node name="Crawler4" parent="Enemies" instance=ExtResource("7_crawler")]
+position = Vector2(2350, -853)
+
+[node name="EnemyMovement" parent="Enemies/Crawler4"]
+PatrolRange = 200.0
+
+[node name="SlimeKing" parent="Enemies" instance=ExtResource("9_slimeking")]
+position = Vector2(1400, -853)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1091048312]
 

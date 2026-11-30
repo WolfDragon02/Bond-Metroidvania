@@ -13,6 +13,12 @@ public partial class EnemyMovement : Node
 	// or a larger value to charge.
 	public float SpeedMultiplier { get; set; } = 1f;
 
+	// How far (in pixels) the enemy may wander left or right of where
+	// it was placed while patrolling. 0 = no limit, only walls and
+	// ledges turn it around. Chasing and charging ignore this.
+	[Export]
+	public float PatrolRange = 0f;
+
 	// When false the enemy no longer turns around at walls and
 	// ledges, so an EnemyAI can decide what to do there.
 	public bool TurnAtEdges { get; set; } = true;
@@ -32,10 +38,14 @@ public partial class EnemyMovement : Node
 
 	private RayCast2D _ledgeCheck = null!;
 
+	// Where the enemy was placed; the centre of its patrol.
+	private float _homeX;
+
 	public override void _Ready()
 	{
 		// The ledge ray is a child of the Enemy node.
 		_ledgeCheck = GetParent().GetNode<RayCast2D>("LedgeCheck");
+		_homeX = GetParent<Node2D>().GlobalPosition.X;
 		ApplyDirection();
 	}
 
@@ -50,9 +60,11 @@ public partial class EnemyMovement : Node
 		{
 			velocity.Y += Gravity * (float)delta;
 		}
-		else if (canWalk && TurnAtEdges && IsBlockedAhead(enemy))
+		else if (canWalk && TurnAtEdges
+			&& (IsBlockedAhead(enemy) || IsPastPatrolRange(enemy)))
 		{
-			// Turn around at a wall or the edge of a platform.
+			// Turn around at a wall, the edge of a platform or the
+			// end of the patrol range.
 			Direction = -_direction;
 		}
 
@@ -71,6 +83,14 @@ public partial class EnemyMovement : Node
 	{
 		return enemy.IsOnFloor()
 			&& (enemy.IsOnWall() || !_ledgeCheck.IsColliding());
+	}
+
+	// True when the enemy is walking away from home and is already
+	// PatrolRange or more from it, so it heads back.
+	private bool IsPastPatrolRange(Entity enemy)
+	{
+		return PatrolRange > 0
+			&& (enemy.GlobalPosition.X - _homeX) * _direction >= PatrolRange;
 	}
 
 	// Keep the ledge ray on the side the enemy is walking toward.
