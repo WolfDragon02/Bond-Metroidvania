@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://bsruevctkac7j" path="res://PlayerCharacterAssets/template_deluxe/individual_sheets/male_hero_template-combo_1_end.png" id="8_efikj"]
 [ext_resource type="Texture2D" uid="uid://bqk8vl7ri5c1y" path="res://PlayerCharacterAssets/template_deluxe/individual_sheets/male_hero_template-walk.png" id="10_jatw7"]
 [ext_resource type="Texture2D" uid="uid://cw1xfd12mykly" path="res://PlayerCharacterAssets/template_deluxe/individual_sheets/male_hero_template-wall_jump.png" id="11_efikj"]
+[ext_resource type="Texture2D" uid="uid://s3oumjryprdf" path="res://PlayerCharacterAssets/template_deluxe/individual_sheets/male_hero_template-wall_slide.png" id="13_itxgx"]
 [ext_resource type="Script" uid="uid://b2oegovtord0j" path="res://C#Scripts/Player/PlayerSpecialPoints.cs" id="18_efikj"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2n1s8"]
@@ -271,6 +272,22 @@ region = Rect2(256, 0, 128, 128)
 atlas = ExtResource("11_efikj")
 region = Rect2(384, 0, 128, 128)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_6j8o6"]
+atlas = ExtResource("13_itxgx")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_owy2m"]
+atlas = ExtResource("13_itxgx")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t3ikl"]
+atlas = ExtResource("13_itxgx")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uuksg"]
+atlas = ExtResource("13_itxgx")
+region = Rect2(384, 0, 128, 128)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_j41mj"]
 animations = [{
 "frames": [{
@@ -498,8 +515,25 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_dbi5o")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"Wall_Jump",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6j8o6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_owy2m")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t3ikl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uuksg")
+}],
+"loop": 0,
+"name": &"Wall_Slide",
 "speed": 5.0
 }]
 
@@ -539,7 +573,7 @@ metadata/_edit_group_ = true
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=488772928]
 sprite_frames = SubResource("SpriteFrames_j41mj")
-animation = &"Idle"
+animation = &"Wall_Slide"
 autoplay = "Idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1530706134]
