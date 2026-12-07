@@ -53,6 +53,7 @@ public partial class PlayerMovement : Node
     private Vector2 _lastWallNormal = Vector2.Zero;
 
     public bool IsDashing => _isDashing;
+    public float DashDirection => _lastDirection;
     public bool IsWallSliding { get; private set; }
 
     // This is true for exactly one physics frame each time a wall jump begins.
