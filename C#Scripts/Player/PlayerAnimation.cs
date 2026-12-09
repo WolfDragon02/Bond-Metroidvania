@@ -1,6 +1,5 @@
-
 using Godot;
-using System.Threading.Tasks; 
+using System.Threading.Tasks;
 
 public partial class PlayerAnimation : Node
 {

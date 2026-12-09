@@ -3,113 +3,124 @@ using System.Collections.Generic;
 
 public partial class PlayerCombat : Node
 {
-	// Damage for each attack.
-	[Export] public int LightAttackDamage = 10;
+    // Damage for each attack.
+    [Export] public int LightAttackDamage = 10;
 
-	[Export] public int HeavyAttackDamage = 20;
+    [Export] public int HeavyAttackDamage = 20;
 
-	// References to the player's nodes.
-	private AnimatedSprite2D _sprite = null!;
-	private Area2D _attackHitbox = null!;
+    // References to the player's nodes.
+    private AnimatedSprite2D _sprite = null!;
+    private Area2D _attackHitbox = null!;
+    private CollisionShape2D _attackShape = null!;
 
-	// Tracks whether the player is attacking.
-	private bool IsAttacking => _sprite.IsPlaying() && 
-		(_sprite.Animation.ToString() == "Light_Attack" || _sprite.Animation.ToString() == "Heavy_Attack");
+    // Tracks whether the player is attacking.
+    private bool IsAttacking => _sprite.IsPlaying() &&
+        (_sprite.Animation.ToString() == "Light_Attack" || _sprite.Animation.ToString() == "Heavy_Attack");
 
-	// Damage for the current attack.
-	private int _currentDamage;
+    // Damage for the current attack.
+    private int _currentDamage;
 
-	// Prevent hitting the same enemy twice per attack.
-	private HashSet<Node2D> _hitEnemies = new();
+    // Prevent hitting the same enemy twice per attack.
+    private HashSet<Node2D> _hitEnemies = new();
 
-	private float _hitboxDistance;
+    private float _hitboxDistance;
 
-	public override void _Ready()
-	{
-		_sprite = GetParent().GetNode<AnimatedSprite2D>(
-			"AnimatedSprite2D");
+    public override void _Ready()
+    {
+        _sprite = GetParent().GetNode<AnimatedSprite2D>(
+            "AnimatedSprite2D");
 
-		_attackHitbox = GetParent().GetNode<Area2D>(
-			"AttackHitbox");
+        _attackHitbox = GetParent().GetNode<Area2D>(
+            "AttackHitbox");
 
-		_hitboxDistance = Mathf.Abs(
-			_attackHitbox.Position.X);
-	}
+        _attackShape = _attackHitbox.GetNode<CollisionShape2D>(
+            "CollisionShape2D");
 
-	public override void _Process(double delta)
-	{
-		string current = _sprite.Animation.ToString();
+        _hitboxDistance = Mathf.Abs(_attackShape.Position.X);
+    }
+
+    public override void _Process(double delta)
+    {
+        string current = _sprite.Animation.ToString();
 
         //Prevent attacks while hurt, dead, or already attacking.
-		if (current == "Death" || current == "Hurt"
-			&& _sprite.IsPlaying() || IsAttacking)
-		{
-			return;
-		}
+        if (current == "Death" || current == "Hurt"
+            && _sprite.IsPlaying() || IsAttacking)
+        {
+            return;
+        }
 
         // Heavy attack input.
         if (Input.IsActionJustPressed("heavy_attack"))
-		{
-			Attack("Heavy_Attack", HeavyAttackDamage);
-		}
-		// Light attack input.
-		else if (Input.IsActionJustPressed("light_attack"))
-		{
-			Attack("Light_Attack", LightAttackDamage);
-		}
-	}
+        {
+            Attack("Heavy_Attack", HeavyAttackDamage);
+        }
+        // Light attack input.
+        else if (Input.IsActionJustPressed("light_attack"))
+        {
+            Attack("Light_Attack", LightAttackDamage);
+        }
+    }
 
-	public override void _PhysicsProcess(double delta)
-	{
-		// Keep the attack hitbox in front of the player.
-		Vector2 position = _attackHitbox.Position;
+    public override void _PhysicsProcess(double delta)
+    {
+        // Flip the offset child shape, not the Area2D at the player origin.
+        Vector2 position = _attackShape.Position;
 
-		position.X = _sprite.FlipH
-			? -_hitboxDistance
-			: _hitboxDistance;
+        float targetX = _sprite.FlipH
+            ? -_hitboxDistance
+            : _hitboxDistance;
 
-		_attackHitbox.Position = position;
+        if (!Mathf.IsEqualApprox(position.X, targetX))
+        {
+            position.X = targetX;
+            _attackShape.Position = position;
 
-		if (!IsAttacking)
-			return;
+            // Wait until the next physics tick before reading overlaps.
+            // The cached overlap list may still describe the previous side.
+            return;
+        }
 
-		// Check for enemies inside the hitbox.
-		foreach (Node2D body in _attackHitbox.GetOverlappingBodies())
-		{
-			// Do not hit the player.
-			if (body == GetParent())
-				continue;
+        if (!IsAttacking)
+            return;
 
-			// Find the enemy's health component.
-			HealthComponent? enemyHealth =
-				body.GetNodeOrNull<HealthComponent>(
-					"HealthComponent");
+        // Check for enemies inside the hitbox.
+        foreach (Node2D body in _attackHitbox.GetOverlappingBodies())
+        {
+            // Do not hit the player.
+            if (body == GetParent())
+                continue;
 
-			if (enemyHealth == null)
-				continue;
+            // Find the enemy's health component.
+            HealthComponent? enemyHealth =
+                body.GetNodeOrNull<HealthComponent>(
+                    "HealthComponent");
 
-			// Only damage each enemy once per attack.
-			if (!_hitEnemies.Add(body))
-				continue;
+            if (enemyHealth == null)
+                continue;
 
-			enemyHealth.TakeDamage(_currentDamage);
+            // Only damage each enemy once per attack.
+            if (!_hitEnemies.Add(body))
+                continue;
 
-			GD.Print($"Enemy took {_currentDamage} damage!");
-		}
-	}
+            enemyHealth.TakeDamage(_currentDamage);
 
-	private void Attack(string animationName, int damage)
-	{
-		// Set damage based on the attack type.
-		_currentDamage = damage;
+            GD.Print($"Enemy took {_currentDamage} damage!");
+        }
+    }
 
-		// Start a new attack.
-		_hitEnemies.Clear();
+    private void Attack(string animationName, int damage)
+    {
+        // Set damage based on the attack type.
+        _currentDamage = damage;
 
-		// Start the animation from the beginning.
-		_sprite.Stop();
-		_sprite.Play(animationName);
+        // Start a new attack.
+        _hitEnemies.Clear();
 
-		GD.Print($"{animationName}! Damage: {damage}");
-	}
+        // Start the animation from the beginning.
+        _sprite.Stop();
+        _sprite.Play(animationName);
+
+        GD.Print($"{animationName}! Damage: {damage}");
+    }
 }
