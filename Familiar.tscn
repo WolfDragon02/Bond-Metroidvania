@@ -63,15 +63,17 @@ frame_progress = 0.23956655
 
 [node name="FamiliarMovement" type="Node" parent="." unique_id=807084452]
 script = ExtResource("3_sbv43")
-FollowSpeed = 200.0
+FollowSpeed = 280.0
+FollowDistance = -30.0
 StopDistance = 100.0
-GuideSpeed = 200.0
+GuideSpeed = 250.0
+GuideStopDistance = 100.0
 
 [node name="FamiliarController" type="Node" parent="." unique_id=41036936 node_paths=PackedStringArray("DetectionArea", "AlertLabel")]
 script = ExtResource("3_w1roa")
 DetectionArea = NodePath("../DetectionArea")
 AlertLabel = NodePath("../AlertLabel")
-RevealDistance = 80.0
+RevealDistance = 150.0
 
 [node name="DetectionArea" type="Area2D" parent="." unique_id=748648967]
 
