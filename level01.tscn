@@ -416,18 +416,10 @@ rotation = 1.5707964
 scale = Vector2(0.93538344, 1)
 texture = ExtResource("1_fn2d7")
 
-[node name="Player" parent="." unique_id=1022889517 instance=ExtResource("2_oy1tr")]
-position = Vector2(91, 610)
-
-[node name="PlayerHUD" parent="." unique_id=1385666514 node_paths=PackedStringArray("Health", "Special") instance=ExtResource("1_ogl2o")]
-Health = NodePath("../Player/PlayerHealth")
-Special = NodePath("../Player/PlayerSpecialPoints")
-
-[node name="Familiar" parent="." unique_id=1671126897 instance=ExtResource("4_ogl2o")]
-position = Vector2(45, 569)
-
 [node name="TreasureChest" type="Area2D" parent="." unique_id=2018811031 node_paths=PackedStringArray("HiddenObject")]
-position = Vector2(501, 632)
+position = Vector2(456, 629)
+scale = Vector2(0.5026954, 0.51390594)
+collision_mask = 0
 script = ExtResource("7_50603")
 Type = 1
 HiddenObject = NodePath("Sprite2D")
@@ -441,6 +433,23 @@ position = Vector2(-0.5000038, -0.49998283)
 scale = Vector2(9.9, 8.099997)
 texture = SubResource("PlaceholderTexture2D_qbyu3")
 
+[node name="Player" parent="." unique_id=1022889517 instance=ExtResource("2_oy1tr")]
+position = Vector2(91, 610)
+collision_mask = 65
+
+[node name="AnimatedSprite2D" parent="Player" index="0" unique_id=488772928]
+animation = &"Jump"
+frame = 0
+frame_progress = 0.0
+
+[node name="PlayerHUD" parent="." unique_id=1385666514 node_paths=PackedStringArray("Health", "Special") instance=ExtResource("1_ogl2o")]
+Health = NodePath("../Player/PlayerHealth")
+Special = NodePath("../Player/PlayerSpecialPoints")
+
+[node name="Familiar" parent="." unique_id=1671126897 instance=ExtResource("4_ogl2o")]
+position = Vector2(45, 569)
+collision_mask = 71
+
 [node name="Enemies" type="Node2D" parent="." unique_id=928137214]
 
 [node name="Crawler" parent="Enemies" unique_id=376136953 instance=ExtResource("7_crawler")]
@@ -448,6 +457,7 @@ position = Vector2(1150, 653)
 
 [node name="Charger" parent="Enemies" unique_id=1888999223 instance=ExtResource("8_charger")]
 position = Vector2(2450, 653)
+collision_mask = 3
 
 [node name="Crawler2" parent="Enemies" unique_id=1422975312 instance=ExtResource("7_crawler")]
 position = Vector2(2385, 353)
@@ -457,12 +467,13 @@ position = Vector2(3350, 274)
 
 [node name="Charger2" parent="Enemies" unique_id=80788109 instance=ExtResource("8_charger")]
 position = Vector2(3250, -853)
+collision_mask = 3
 
 [node name="Crawler4" parent="Enemies" unique_id=1670824435 instance=ExtResource("7_crawler")]
 position = Vector2(2350, -853)
 
 [node name="SlimeKing" parent="Enemies" unique_id=1298077475 instance=ExtResource("9_slimeking")]
-position = Vector2(1400, -853)
+position = Vector2(1402, -852)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1091048312]
 
