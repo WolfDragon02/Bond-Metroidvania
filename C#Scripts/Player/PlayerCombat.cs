@@ -4,18 +4,17 @@ using System.Collections.Generic;
 public partial class PlayerCombat : Node
 {
 	// Damage for each attack.
-	[Export]
-	public int LightAttackDamage = 10;
+	[Export] public int LightAttackDamage = 10;
 
-	[Export]
-	public int HeavyAttackDamage = 20;
+	[Export] public int HeavyAttackDamage = 20;
 
 	// References to the player's nodes.
 	private AnimatedSprite2D _sprite = null!;
 	private Area2D _attackHitbox = null!;
 
 	// Tracks whether the player is attacking.
-	private bool _isAttacking = false;
+	private bool IsAttacking => _sprite.IsPlaying() && 
+		(_sprite.Animation.ToString() == "Light_Attack" || _sprite.Animation.ToString() == "Heavy_Attack");
 
 	// Damage for the current attack.
 	private int _currentDamage;
@@ -35,18 +34,21 @@ public partial class PlayerCombat : Node
 
 		_hitboxDistance = Mathf.Abs(
 			_attackHitbox.Position.X);
-
-		_sprite.AnimationFinished += OnAnimationFinished;
 	}
 
 	public override void _Process(double delta)
 	{
-		// Do not start another attack while attacking.
-		if (_isAttacking)
-			return;
+		string current = _sprite.Animation.ToString();
 
-		// Heavy attack input.
-		if (Input.IsActionJustPressed("heavy_attack"))
+        //Prevent attacks while hurt, dead, or already attacking.
+		if (current == "Death" || current == "Hurt"
+			&& _sprite.IsPlaying() || IsAttacking)
+		{
+			return;
+		}
+
+        // Heavy attack input.
+        if (Input.IsActionJustPressed("heavy_attack"))
 		{
 			Attack("Heavy_Attack", HeavyAttackDamage);
 		}
@@ -68,7 +70,7 @@ public partial class PlayerCombat : Node
 
 		_attackHitbox.Position = position;
 
-		if (!_isAttacking)
+		if (!IsAttacking)
 			return;
 
 		// Check for enemies inside the hitbox.
@@ -98,35 +100,16 @@ public partial class PlayerCombat : Node
 
 	private void Attack(string animationName, int damage)
 	{
-		// Mark the player as attacking.
-		_isAttacking = true;
-
 		// Set damage based on the attack type.
 		_currentDamage = damage;
 
 		// Start a new attack.
 		_hitEnemies.Clear();
 
-		// Play the selected attack animation.
+		// Start the animation from the beginning.
+		_sprite.Stop();
 		_sprite.Play(animationName);
 
 		GD.Print($"{animationName}! Damage: {damage}");
-	}
-
-	private void OnAnimationFinished()
-	{
-		string animation = _sprite.Animation.ToString();
-
-		// End either attack when its animation finishes.
-		if (animation == "Light_Attack" ||
-			animation == "Heavy_Attack")
-		{
-			_isAttacking = false;
-		}
-	}
-
-	public override void _ExitTree()
-	{
-		_sprite.AnimationFinished -= OnAnimationFinished;
 	}
 }
