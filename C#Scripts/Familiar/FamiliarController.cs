@@ -136,7 +136,7 @@ public partial class FamiliarController : Node
 			AlertLabel.Modulate = Colors.Gold;
 		}
 
-		GD.Print("Press E to investigate!");
+		GD.Print("Press R to investigate!");
 	}
 
 	private void HandleAlertInput()
