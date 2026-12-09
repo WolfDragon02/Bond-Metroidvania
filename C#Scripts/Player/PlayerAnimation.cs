@@ -1,6 +1,5 @@
-
 using Godot;
-using System;
+using System.Threading.Tasks;
 
 public partial class PlayerAnimation : Node
 {
@@ -18,15 +17,48 @@ public partial class PlayerAnimation : Node
         _movement = GetParent().GetNode<PlayerMovement>("PlayerMovement");
         _facingRight = !_sprite.FlipH;
     }
+    public bool IsHurt =>
+    _sprite.Animation.ToString() == "Hurt" && _sprite.IsPlaying();
+
+    public void PlayHurt()
+    {
+        if (_sprite.Animation.ToString() == "Death")
+            return;
+
+        _sprite.Stop();
+        _sprite.Play("Hurt");
+    }
+    public async Task PlayDeathAsync()
+    {
+        _sprite.Stop();
+        _sprite.Play("Death");
+
+        await ToSignal(_sprite,
+            AnimatedSprite2D.SignalName.AnimationFinished);
+    }
 
     public void UpdateAnimation(CharacterBody2D player)
     {
         string current = _sprite.Animation.ToString();
 
+        // Hurt and death take priority over normal animations.
+        if (current == "Death" || IsHurt)
+            return;
+
         // Keep active attack animations from being interrupted.
         if ((current == "Light_Attack" || current == "Heavy_Attack") &&
             _sprite.IsPlaying())
         {
+            return;
+        }
+
+        // Dash takes priority over normal movement animations.
+        if (_movement.IsDashing)
+        {
+            _facingRight = _movement.DashDirection > 0f;
+            _sprite.FlipH = !_facingRight;
+
+            PlayIfNeeded("Dash", loopLikeAnimation: false);
             return;
         }
 
@@ -81,7 +113,6 @@ public partial class PlayerAnimation : Node
         else
             PlayIfNeeded("Idle", loopLikeAnimation: true);
     }
-
     private void PlayIfNeeded(string animationName, bool loopLikeAnimation)
     {
         if (_sprite.Animation.ToString() != animationName ||

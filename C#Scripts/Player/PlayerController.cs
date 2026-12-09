@@ -9,8 +9,9 @@ public partial class PlayerController : Entity
 
 	private Vector2 _startingSpawnPosition;
 	private bool _isDead;
+    private int _previousHealth;
 
-	public override void _Ready()
+    public override void _Ready()
 	{
 		base._Ready();
 
@@ -20,7 +21,9 @@ public partial class PlayerController : Entity
 			GetNode<PlayerAnimation>("PlayerAnimation");
 
 		_startingSpawnPosition = GlobalPosition;
-		_playerHealth.Died += OnPlayerDied;
+        _previousHealth = _playerHealth.CurrentHealth;
+        _playerHealth.HealthChanged += OnHealthChanged;
+        _playerHealth.Died += OnPlayerDied;
 
 		// After the level reloads, place the player at the
 		// last activated checkpoint.
@@ -51,8 +54,14 @@ public partial class PlayerController : Entity
 			_playerHealth.TakeDamage(10);
 		}
 	}
+    private void OnHealthChanged(int current, int max)
+    {
+        if (!_isDead && current > 0 && current < _previousHealth)
+            _playerAnimation.PlayHurt();
 
-	private async void OnPlayerDied()
+        _previousHealth = current;
+    }
+    private async void OnPlayerDied()
 	{
 		if (_isDead)
 		{
@@ -64,20 +73,19 @@ public partial class PlayerController : Entity
 
 		GD.Print("Player died. Reloading level...");
 
-		// Wait one second before respawning.
-		await ToSignal(
-			GetTree().CreateTimer(1.0),
-			SceneTreeTimer.SignalName.Timeout);
+        // Wait for the complete Death animation before respawning.
+        await _playerAnimation.PlayDeathAsync();
 
-		// Reload the level, which resets enemies and hazards.
-		GetTree().ReloadCurrentScene();
+        // Reload the level, which resets enemies and hazards.
+        GetTree().ReloadCurrentScene();
 	}
 
 	public override void _ExitTree()
 	{
 		if (_playerHealth != null)
 		{
-			_playerHealth.Died -= OnPlayerDied;
+            _playerHealth.HealthChanged -= OnHealthChanged;
+            _playerHealth.Died -= OnPlayerDied;
 		}
 
 		base._ExitTree();
