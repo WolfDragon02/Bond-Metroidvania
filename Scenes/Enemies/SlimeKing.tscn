@@ -43,7 +43,6 @@ bg_color = Color(0.55, 0.4, 0.95, 1)
 
 [node name="SlimeKing" type="CharacterBody2D" unique_id=619219326]
 collision_layer = 4
-collision_mask = 3
 script = ExtResource("1_controller")
 ContactDamage = 5
 ContactCooldown = 1.5
@@ -66,8 +65,8 @@ position = Vector2(92, -56)
 target_position = Vector2(0, 80)
 
 [node name="ContactHitbox" type="Area2D" parent="." unique_id=653206595]
-collision_layer = 4
-collision_mask = 3
+collision_layer = 16
+collision_mask = 2
 monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox" unique_id=1109992715]
